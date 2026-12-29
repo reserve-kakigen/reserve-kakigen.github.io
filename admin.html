@@ -303,6 +303,8 @@
   .ntag.change { background: #1f5fa8; }
   .news-row.cancel .what > b { text-decoration: line-through; }
   .nwhy { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  /* どこから予約ページに来たか */
+  .from { display: inline-block; font-size: 13px; font-weight: 700; color: #1f5fa8; background: #e8f0fa; border-radius: 4px; padding: 1px 7px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -482,7 +484,7 @@
       $('newsList').innerHTML = list.map((e) =>
         '<div class="news-row' + (e.notice ? ' ' + e.notice : '') + '"><div class="what">' + (e.notice ? '<span class="ntag ' + e.notice + '">' + (e.notice === 'cancel' ? 'キャンセルになりました' : '変更になりました') + '</span>' : '') + '<b>' + fmt(e.date) + '　' + esc(e.time) + '　' + esc(nameOf(e)) + onameHtml(e) + '　' + (e.takeout ? 'テイクアウト' : (e.people || '?') + '名') + '</b>' +
         (e.notice ? '<div class="nwhy">' + esc(['お客さまがネットで' + (e.notice === 'cancel' ? '取り消し' : '変更') + (e.noticeAt ? '（' + e.noticeAt + '）' : ''), e.noticeInfo].filter(Boolean).join('　')) + '</div>' : '') +
-        '<div class="meta">' + esc(e.title.replace(/^(【キャンセル】)?【ネット予約】/, '')) + (e.phone ? '　☎ ' + esc(e.phone) : '') + '　（受付 ' + esc(e.created) + '）</div>' + reqHtml(e) + '</div>' +
+        '<div class="meta">' + esc(e.title.replace(/^(【キャンセル】)?【ネット予約】/, '')) + (e.phone ? '　☎ ' + esc(e.phone) : '') + '　（受付 ' + esc(e.created) + '）' + (e.source ? '　' + srcHtml(e) : '') + '</div>' + reqHtml(e) + '</div>' +
         '<button class="btn small" data-go="' + e.date + '">この日を見る</button>' +
         '<button class="btn small primary" data-ack="' + esc(e.id) + '">確認した</button></div>').join('')
       document.title = (list.length ? '(' + list.length + ') ' : '') + (LABEL[store] || store) + ' 予約管理'
@@ -691,6 +693,8 @@
   // ネット予約でお客さまが書いた「ご要望」。目立つように、1行使って出す
   // 外国語のご要望は、日本語の訳を大きく、原文を小さく下に出す（訳は機械の翻訳）
   const reqInner = (e) => '<b>ご要望</b>' + (e.requestJa ? esc(e.requestJa) + '<small class="orig">原文：' + esc(e.request) + '</small>' : esc(e.request))
+  // ネット予約が、どこから予約ページに来たか（インスタ・Google・その他）。記録のない予約には出さない
+  const srcHtml = (e) => (e.source ? '<span class="from">経路：' + esc(e.source) + '</span>' : '')
   const reqHtml = (e) => (e.request ? '<div class="req">' + reqInner(e) + '</div>' : '')
   // 外国語で名前を入れたお客さまの、入れたままの名前（カタカナの名前の横に小さく出す）
   const onameHtml = (e) => (e.origName ? '<small class="oname">' + esc(e.origName) + '</small>' : '')
@@ -702,6 +706,7 @@
       '<b class="pt">' + [e.people ? e.people + '名' + (e.kids ? '（子' + e.kids + '）' : '') : '人数?', tablesOf(e) ? tablesOf(e) + '席' : ''].filter(Boolean).join('・') + '</b>',
       e.phone ? '☎ <a href="tel:' + esc(e.phone.replace(/[^\d+]/g, '')) + '">' + esc(e.phone) + '</a>' : '',
       esc(extraOf(e)),
+      srcHtml(e),
     ].filter(Boolean).join('　')
     // コースと飲み放題の札（スマホは編集ボタンの横、広い画面はお名前の横）
     const c = courseOf(e.course)
